@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>VR Fixed</title>
+<script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+<style>body{margin:0;}</style>
+</head>
+
+<body>
+
+<a-scene background="color: #000">
+
+    <!-- SKY (prevents white screen) -->
+    <a-sky color="#111"></a-sky>
+
+    <!-- PLAYER -->
+    <a-entity id="rig" position="0 1.6 4">
+        <a-camera></a-camera>
+
+        <a-entity id="leftHand" hand-controls="hand: left" swing-move>
+            <a-sphere radius="0.1" color="cyan"></a-sphere>
+        </a-entity>
+
+        <a-entity id="rightHand" hand-controls="hand: right" swing-move>
+            <a-sphere radius="0.1" color="magenta"></a-sphere>
+        </a-entity>
+    </a-entity>
+
+    <!-- GROUND -->
+    <a-plane rotation="-90 0 0" width="50" height="50" color="#222"></a-plane>
+
+</a-scene>
+
+<script>
+AFRAME.registerComponent('swing-move', {
+    init: function () {
+        this.rig = document.querySelector('#rig');
+        this.prev = new THREE.Vector3();
+        this.vel = new THREE.Vector3();
+        this.el.object3D.getWorldPosition(this.prev);
+    },
+
+    tick: function () {
+        let now = new THREE.Vector3();
+        this.el.object3D.getWorldPosition(now);
+
+        let delta = new THREE.Vector3().subVectors(now, this.prev);
+
+        if (delta.length() > 0.01) {
+            let move = delta.clone().multiplyScalar(-3);
+            this.rig.object3D.position.add(move);
+            this.vel.add(move.multiplyScalar(0.3));
+        }
+
+        this.rig.object3D.position.add(this.vel);
+        this.vel.multiplyScalar(0.9);
+
+        this.prev.copy(now);
+    }
+});
+</script>
+
+</body>
+</html>
